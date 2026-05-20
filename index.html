@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GDX – Daily Duty Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --white: #ffffff;
+    --off-white: #f8f8f6;
+    --light: #f0eeeb;
+    --border: #e2ddd8;
+    --muted: #b8b0a8;
+    --text: #1a1714;
+    --text-sec: #6b6560;
+    --accent: #1a1714;
+    --red: #c0392b;
+    --green: #1a7a4a;
+    --orange: #d4620a;
+    --blue: #1a4a8a;
+    --gold: #b8860b;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+    --shadow-lg: 0 12px 40px rgba(0,0,0,0.10), 0 4px 8px rgba(0,0,0,0.06);
+    --r: 14px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--off-white);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: var(--shadow-sm);
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .brand-logo {
+    width: 38px; height: 38px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+  }
+  .brand-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 3px;
+    color: var(--accent);
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: -2px;
+  }
+  .header-right {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .date-pill {
+    background: var(--light);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: var(--text-sec);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 18px;
+    border-radius: 100px;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn:hover { background: var(--light); border-color: var(--muted); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #333; border-color: #333; }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+  .btn-danger { background: var(--red); border-color: var(--red); color: #fff; }
+  .btn-danger:hover { background: #a93226; }
+  .btn-success { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-success:hover { background: #166040; }
+
+  /* ── Layout ── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex; gap: 4px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 4px;
+    margin-bottom: 28px;
+    width: fit-content;
+    box-shadow: var(--shadow-sm);
+  }
+  .tab {
+    padding: 8px 20px;
+    border-radius: 100px;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-sec);
+    cursor: pointer;
+    transition: all 0.18s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .tab:hover:not(.active) { background: var(--light); color: var(--text); }
+
+  /* ── Pages ── */
+  .page { display: none; animation: fadeIn 0.2s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── Stats Row ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.18s;
+  }
+  .stat-card:hover { box-shadow: var(--shadow-md); }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .stat-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1;
+  }
+  .stat-sub {
+    font-size: 12px;
+    color: var(--text-sec);
+    margin-top: 4px;
+  }
+  .stat-card.accent-g .stat-value { color: var(--green); }
+  .stat-card.accent-o .stat-value { color: var(--orange); }
+  .stat-card.accent-b .stat-value { color: var(--blue); }
+  .stat-card.accent-r .stat-value { color: var(--red); }
+
+  /* ── Form Grid ── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--text-sec);
+    text-transform: uppercase;
+  }
+  input, select {
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: var(--white);
+    transition: border-color 0.16s;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  input[type="time"] { font-family: 'JetBrains Mono', monospace; }
+
+  /* ── Table ── */
+  .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--light); }
+  th {
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  td {
+    padding: 12px 16px;
+    font-size: 14px;
+    border-top: 1px solid var(--border);
+    color: var(--text);
+  }
+  tr:hover td { background: var(--off-white); }
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+
+  /* ── Badges ── */
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .badge-duty { background: #e8f5ee; color: var(--green); }
+  .badge-ot { background: #fef3e8; color: var(--orange); }
+  .badge-leave { background: #fdecea; color: var(--red); }
+  .badge-sunday { background: #eef2ff; color: var(--blue); }
+  .badge-pending { background: #fef9e8; color: var(--gold); }
+
+  /* ── Confirm Modal ── */
+  .modal-backdrop {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 36px;
+    max-width: 440px;
+    width: 90%;
+    box-shadow: var(--shadow-lg);
+    animation: modalIn 0.22s cubic-bezier(.34,1.4,.64,1);
+  }
+  @keyframes modalIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-icon {
+    width: 56px; height: 56px;
+    background: var(--light);
+    border-radius: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    margin-bottom: 18px;
+  }
+  .modal-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .modal-body { font-size: 14px; color: var(--text-sec); line-height: 1.6; margin-bottom: 24px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .modal-summary {
+    background: var(--light);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+  .modal-summary strong { color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+
+  /* ── Settings Grid ── */
+  .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) {
+    .settings-grid { grid-template-columns: 1fr; }
+    .tabs { width: 100%; flex-wrap: wrap; border-radius: 14px; }
+    .form-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ── Action row ── */
+  .actions-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+
+  /* ── Empty state ── */
+  .empty {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-text { font-size: 14px; }
+
+  /* ── Salary highlight ── */
+  .salary-big {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 38px;
+    font-weight: 600;
+    color: var(--green);
+    letter-spacing: -1px;
+  }
+  .salary-label { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  /* ── Calendar strip ── */
+  .cal-strip {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px;
+    scrollbar-width: thin;
+  }
+  .cal-day {
+    min-width: 48px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    padding: 8px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--white);
+    flex-shrink: 0;
+  }
+  .cal-day:hover { border-color: var(--accent); }
+  .cal-day .dname { font-size: 10px; font-weight: 600; letter-spacing: 0.5px; color: var(--muted); text-transform: uppercase; }
+  .cal-day .dnum { font-size: 16px; font-weight: 600; margin: 2px 0; }
+  .cal-day.today { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .cal-day.today .dname { color: rgba(255,255,255,0.7); }
+  .cal-day.has-duty { border-color: var(--green); }
+  .cal-day.has-duty .dnum { color: var(--green); }
+  .cal-day.is-sunday .dnum { color: var(--blue); }
+  .cal-day.is-leave { border-color: var(--red); }
+  .cal-day.is-leave .dnum { color: var(--red); }
+
+  /* ── OT badge ── */
+  .ot-dot { width: 6px; height: 6px; background: var(--orange); border-radius: 100%; margin: 0 auto; }
+
+  .section-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .section-h { font-size: 20px; font-weight: 600; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--accent);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 100px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 300;
+    transition: transform 0.3s cubic-bezier(.34,1.4,.64,1);
+    white-space: nowrap;
+    box-shadow: var(--shadow-lg);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">GDX</div>
+    <div>
+      <div class="brand-name">GDX</div>
+      <div class="brand-sub">Daily Duty Manager</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="date-pill" id="liveClock">--:--</div>
+    <button class="btn btn-primary btn-sm" onclick="openAddDuty()">+ Duty Lagao</button>
+  </div>
+</header>
+
+<main>
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="showPage('dashboard')">Dashboard</button>
+    <button class="tab" onclick="showPage('duties')">Duties</button>
+    <button class="tab" onclick="showPage('salary')">Salary</button>
+    <button class="tab" onclick="showPage('settings')">Settings</button>
+  </div>
+
+  <!-- ══ DASHBOARD ══ -->
+  <div id="page-dashboard" class="page active">
+    <div class="section-row">
+      <div class="section-h">Is Mahine Ka Haal</div>
+      <span id="monthLabel" style="color:var(--muted);font-size:14px;"></span>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card accent-g">
+        <div class="stat-label">Kul Duties</div>
+        <div class="stat-value" id="s-total">0</div>
+        <div class="stat-sub">din kaam</div>
+      </div>
+      <div class="stat-card accent-o">
+        <div class="stat-label">Overtime Ghante</div>
+        <div class="stat-value" id="s-ot">0.0</div>
+        <div class="stat-sub">overtime hrs</div>
+      </div>
+      <div class="stat-card accent-r">
+        <div class="stat-label">Chhuttiyaan</div>
+        <div class="stat-value" id="s-leave">0</div>
+        <div class="stat-sub">leave din</div>
+      </div>
+      <div class="stat-card accent-b">
+        <div class="stat-label">Sunday OFF</div>
+        <div class="stat-value" id="s-sun">0</div>
+        <div class="stat-sub">is mahine</div>
+      </div>
+      <div class="stat-card" style="border-color:var(--gold);">
+        <div class="stat-label">Net Salary</div>
+        <div class="stat-value" style="color:var(--gold);font-size:20px;" id="s-sal">₹0</div>
+        <div class="stat-sub">abhi tak</div>
+      </div>
+    </div>
+
+    <!-- Calendar Strip -->
+    <div class="card">
+      <div class="card-title">Is Mahine ka Calendar</div>
+      <div class="cal-strip" id="calStrip"></div>
+    </div>
+
+    <!-- Recent Duties -->
+    <div class="card">
+      <div class="card-title">Haal Ki Duties</div>
+      <div id="recentDuties"><div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Koi duty nahi, duty lagao</div></div></div>
+    </div>
+  </div>
+
+  <!-- ══ DUTIES ══ -->
+  <div id="page-duties" class="page">
+    <div class="section-row">
+      <div class="section-h">Saari Duties</div>
+      <button class="btn btn-primary" onclick="openAddDuty()">+ Nai Duty</button>
+    </div>
+    <div class="card" style="padding:0;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tarikh</th>
+              <th>Din</th>
+              <th>Type</th>
+              <th>Start</th>
+              <th>End</th>
+              <th>Kaam Hrs</th>
+              <th>OT Hrs</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="dutiesBody">
+            <tr><td colspan="9"><div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Koi duty nahi</div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SALARY ══ -->
+  <div id="page-salary" class="page">
+    <div class="section-row">
+      <div class="section-h">Salary Hisab</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;" id="salaryGrid">
+      <div class="card" style="text-align:center;">
+        <div class="stat-label" style="margin-bottom:8px;">Kul Net Salary</div>
+        <div class="salary-big" id="sal-net">₹0</div>
+        <div class="salary-label" id="sal-period"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Breakdown</div>
+        <div id="sal-breakdown" style="font-size:14px;line-height:2;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Din-wise Hisab</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Tarikh</th><th>Type</th><th>Kaam Hrs</th><th>OT Hrs</th><th>Din ki Salary</th><th>OT Amount</th><th>Kul</th></tr>
+          </thead>
+          <tbody id="salaryBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SETTINGS ══ -->
+  <div id="page-settings" class="page">
+    <div class="section-row">
+      <div class="section-h">Settings</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Kaam ka Time & Salary</div>
+      <div class="settings-grid">
+        <div class="form-group">
+          <label>Default Duty Start</label>
+          <input type="time" id="set-defStart" value="08:00">
+        </div>
+        <div class="form-group">
+          <label>Default Duty End</label>
+          <input type="time" id="set-defEnd" value="17:00">
+        </div>
+        <div class="form-group">
+          <label>Mahina Salary (₹)</label>
+          <input type="number" id="set-monthlySal" value="15000" min="0">
+        </div>
+        <div class="form-group">
+          <label>Kaam Ke Din / Mahina</label>
+          <input type="number" id="set-workDays" value="26" min="1" max="31">
+        </div>
+        <div class="form-group">
+          <label>OT Rate (₹/ghanta)</label>
+          <input type="number" id="set-otRate" value="80" min="0">
+        </div>
+        <div class="form-group">
+          <label>Mahina</label>
+          <input type="month" id="set-month">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="saveSettings()">✓ Settings Bachao</button>
+    </div>
+
+    <div class="card" style="border-color:var(--red);">
+      <div class="card-title" style="color:var(--red);">Danger Zone</div>
+      <p style="font-size:14px;color:var(--text-sec);margin-bottom:14px;">Sabhi duties aur data delete ho jaayega</p>
+      <button class="btn btn-danger" onclick="clearAll()">🗑 Sab Delete Karo</button>
+    </div>
+  </div>
+</main>
+
+<!-- ══ ADD DUTY MODAL ══ -->
+<div class="modal-backdrop" id="addModal">
+  <div class="modal">
+    <div class="modal-icon">🗓</div>
+    <div class="modal-title">Nai Duty Lagao</div>
+    <div class="form-grid" style="margin-top:16px;">
+      <div class="form-group">
+        <label>Tarikh</label>
+        <input type="date" id="f-date">
+      </div>
+      <div class="form-group">
+        <label>Duty Type</label>
+        <select id="f-type">
+          <option value="duty">Duty</option>
+          <option value="leave">Chhutti</option>
+          <option value="sunday">Sunday OFF</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Start Time</label>
+        <input type="time" id="f-start">
+      </div>
+      <div class="form-group">
+        <label>End Time</label>
+        <input type="time" id="f-end">
+      </div>
+    </div>
+    <div id="f-otInfo" style="font-size:13px;color:var(--orange);margin-bottom:14px;min-height:20px;"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('addModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addDuty()">Duty Add Karo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ OWNER CONFIRM MODAL ══ -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal">
+    <div class="modal-icon">✅</div>
+    <div class="modal-title">Owner Confirmation</div>
+    <div class="modal-body">Kya aap confirm karte hain ki yeh duty sahi hai aur record mein darz ho jaye?</div>
+    <div class="modal-summary" id="confirmSummary"></div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" onclick="closeModal('confirmModal')">❌ Nahi, Cancel</button>
+      <button class="btn btn-success" onclick="finalConfirm()">✅ Haan, Confirm Karo</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── State ──
+let duties = [];
+let settings = {
+  defStart: '08:00',
+  defEnd: '17:00',
+  monthlySal: 15000,
+  workDays: 26,
+  otRate: 80,
+  month: ''
+};
+let pendingDuty = null;
+
+function load() {
+  duties = JSON.parse(localStorage.getItem('gdx-duties') || '[]');
+  const s = localStorage.getItem('gdx-settings');
+  if (s) settings = { ...settings, ...JSON.parse(s) };
+}
+function save() {
+  localStorage.setItem('gdx-duties', JSON.stringify(duties));
+  localStorage.setItem('gdx-settings', JSON.stringify(settings));
+}
+
+// ── Clock ──
+function updateClock() {
+  const now = new Date();
+  document.getElementById('liveClock').textContent =
+    now.toLocaleDateString('hi-IN', { day:'2-digit', month:'short' }) + ' ' +
+    now.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit', hour12:true });
+}
+setInterval(updateClock, 1000); updateClock();
+
+// ── Page Navigation ──
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'salary') renderSalary();
+}
+
+// ── Settings ──
+function initSettings() {
+  const now = new Date();
+  const mo = now.toISOString().slice(0, 7);
+  if (!settings.month) settings.month = mo;
+  document.getElementById('set-defStart').value = settings.defStart;
+  document.getElementById('set-defEnd').value = settings.defEnd;
+  document.getElementById('set-monthlySal').value = settings.monthlySal;
+  document.getElementById('set-workDays').value = settings.workDays;
+  document.getElementById('set-otRate').value = settings.otRate;
+  document.getElementById('set-month').value = settings.month;
+}
+function saveSettings() {
+  settings.defStart = document.getElementById('set-defStart').value;
+  settings.defEnd = document.getElementById('set-defEnd').value;
+  settings.monthlySal = +document.getElementById('set-monthlySal').value;
+  settings.workDays = +document.getElementById('set-workDays').value;
+  settings.otRate = +document.getElementById('set-otRate').value;
+  settings.month = document.getElementById('set-month').value;
+  save(); showToast('✅ Settings Bach Gayi!'); renderAll();
+}
+function clearAll() {
+  if (confirm('Pakka? Saari duties delete ho jaayengi!')) {
+    duties = []; save(); renderAll(); showToast('🗑 Sab delete ho gaya');
+  }
+}
+
+// ── Add Duty ──
+function openAddDuty() {
+  const today = new Date().toISOString().slice(0, 10);
+  document.getElementById('f-date').value = today;
+  document.getElementById('f-type').value = 'duty';
+  document.getElementById('f-start').value = settings.defStart;
+  document.getElementById('f-end').value = settings.defEnd;
+  calcOTPreview();
+  openModal('addModal');
+}
+document.getElementById('f-type').addEventListener('change', function() {
+  const isDuty = this.value === 'duty';
+  document.getElementById('f-start').disabled = !isDuty;
+  document.getElementById('f-end').disabled = !isDuty;
+  calcOTPreview();
+});
+document.getElementById('f-start').addEventListener('change', calcOTPreview);
+document.getElementById('f-end').addEventListener('change', calcOTPreview);
+
+function calcOTPreview() {
+  const type = document.getElementById('f-type').value;
+  const el = document.getElementById('f-otInfo');
+  if (type !== 'duty') { el.textContent = ''; return; }
+  const { workHrs, otHrs } = calcHours(
+    document.getElementById('f-start').value,
+    document.getElementById('f-end').value
+  );
+  const standardHrs = calcHours(settings.defStart, settings.defEnd).workHrs;
+  el.textContent = otHrs > 0
+    ? `⏱ Kaam: ${workHrs.toFixed(1)} hrs | OT: ${otHrs.toFixed(1)} hrs (${settings.otRate}₹/hr = ₹${(otHrs * settings.otRate).toFixed(0)})`
+    : `⏱ Kaam: ${workHrs.toFixed(1)} hrs (standard ${standardHrs.toFixed(1)} hrs)`;
+}
+
+function calcHours(start, end) {
+  if (!start || !end) return { workHrs: 0, otHrs: 0 };
+  const [sh, sm] = start.split(':').map(Number);
+  const [eh, em] = end.split(':').map(Number);
+  let mins = (eh * 60 + em) - (sh * 60 + sm);
+  if (mins < 0) mins += 1440;
+  const workHrs = mins / 60;
+  const [dsh, dsm] = settings.defStart.split(':').map(Number);
+  const [deh, dem] = settings.defEnd.split(':').map(Number);
+  let stdMins = (deh * 60 + dem) - (dsh * 60 + dsm);
+  if (stdMins < 0) stdMins += 1440;
+  const stdHrs = stdMins / 60;
+  const otHrs = Math.max(0, workHrs - stdHrs);
+  return { workHrs, otHrs };
+}
+
+function addDuty() {
+  const date = document.getElementById('f-date').value;
+  if (!date) { showToast('⚠ Tarikh zaroor daalo'); return; }
+
+  const type = document.getElementById('f-type').value;
+  const start = document.getElementById('f-start').value;
+  const end = document.getElementById('f-end').value;
+
+  if (type === 'duty' && (!start || !end)) { showToast('⚠ Time zaroor daalo'); return; }
+
+  // Check duplicate
+  if (duties.find(d => d.date === date)) { showToast('⚠ Is tarikh ki duty pehle se hai'); return; }
+
+  const { workHrs, otHrs } = type === 'duty' ? calcHours(start, end) : { workHrs: 0, otHrs: 0 };
+
+  pendingDuty = { id: Date.now(), date, type, start, end, workHrs, otHrs, confirmed: false };
+
+  // Show confirm modal
+  const dayName = new Date(date + 'T00:00:00').toLocaleDateString('hi-IN', { weekday: 'long' });
+  document.getElementById('confirmSummary').innerHTML = `
+    <strong>Tarikh:</strong> ${date} (${dayName})<br>
+    <strong>Type:</strong> ${typeLabel(type)}<br>
+    ${type === 'duty' ? `<strong>Time:</strong> ${start} – ${end}<br><strong>Kaam:</strong> ${workHrs.toFixed(1)} hrs | <strong>OT:</strong> ${otHrs.toFixed(1)} hrs` : ''}
+  `;
+  closeModal('addModal');
+  openModal('confirmModal');
+}
+
+function finalConfirm() {
+  if (!pendingDuty) return;
+  pendingDuty.confirmed = true;
+  duties.push(pendingDuty);
+  duties.sort((a, b) => a.date.localeCompare(b.date));
+  save();
+  closeModal('confirmModal');
+  pendingDuty = null;
+  renderAll();
+  showToast('✅ Duty Confirm Ho Gayi!');
+}
+
+function deleteDuty(id) {
+  if (!confirm('Is duty ko delete karna chahte hain?')) return;
+  duties = duties.filter(d => d.id !== id);
+  save(); renderAll(); showToast('🗑 Duty delete ho gayi');
+}
+
+// ── Render ──
+function typeLabel(t) {
+  return { duty: '🟢 Duty', leave: '🔴 Chhutti', sunday: '🔵 Sunday OFF' }[t] || t;
+}
+function typeBadge(t) {
+  return { duty: 'badge-duty', leave: 'badge-leave', sunday: 'badge-sunday' }[t] || '';
+}
+function typeText(t) {
+  return { duty: 'Duty', leave: 'Chhutti', sunday: 'Sunday' }[t] || t;
+}
+
+function renderAll() {
+  renderDashboard();
+  renderDuties();
+  renderSalary();
+}
+
+function renderDashboard() {
+  const month = settings.month;
+  document.getElementById('monthLabel').textContent = month
+    ? new Date(month + '-01').toLocaleDateString('hi-IN', { month: 'long', year: 'numeric' })
+    : '';
+
+  const md = duties.filter(d => !month || d.date.startsWith(month));
+  const total = md.filter(d => d.type === 'duty').length;
+  const otHrs = md.reduce((a, d) => a + (d.otHrs || 0), 0);
+  const leaves = md.filter(d => d.type === 'leave').length;
+  const sundays = md.filter(d => d.type === 'sunday').length;
+  const { net } = calcSalary(md);
+
+  document.getElementById('s-total').textContent = total;
+  document.getElementById('s-ot').textContent = otHrs.toFixed(1);
+  document.getElementById('s-leave').textContent = leaves;
+  document.getElementById('s-sun').textContent = sundays;
+  document.getElementById('s-sal').textContent = '₹' + Math.round(net).toLocaleString('en-IN');
+
+  renderCalendar(month);
+
+  // Recent duties
+  const recent = [...md].reverse().slice(0, 5);
+  const el = document.getElementById('recentDuties');
+  if (!recent.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Koi duty nahi</div></div>';
+    return;
+  }
+  el.innerHTML = `<div class="table-wrap"><table>
+    <thead><tr><th>Tarikh</th><th>Type</th><th>Time</th><th>Hrs</th><th>OT</th></tr></thead>
+    <tbody>
+    ${recent.map(d => `<tr>
+      <td class="mono">${d.date}</td>
+      <td><span class="badge ${typeBadge(d.type)}">${typeText(d.type)}</span></td>
+      <td class="mono">${d.type === 'duty' ? d.start + ' – ' + d.end : '—'}</td>
+      <td class="mono">${d.type === 'duty' ? d.workHrs.toFixed(1) : '—'}</td>
+      <td class="mono" style="color:var(--orange)">${d.otHrs > 0 ? d.otHrs.toFixed(1) : '—'}</td>
+    </tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+function renderCalendar(month) {
+  if (!month) return;
+  const [yr, mo] = month.split('-').map(Number);
+  const days = new Date(yr, mo, 0).getDate();
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const strip = document.getElementById('calStrip');
+  strip.innerHTML = '';
+
+  for (let d = 1; d <= days; d++) {
+    const ds = `${yr}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dow = new Date(ds + 'T00:00:00').getDay();
+    const duty = duties.find(x => x.date === ds);
+    const isSun = dow === 0;
+    const el = document.createElement('div');
+    el.className = 'cal-day';
+    if (ds === todayStr) el.classList.add('today');
+    if (duty?.type === 'duty') el.classList.add('has-duty');
+    if (isSun || duty?.type === 'sunday') el.classList.add('is-sunday');
+    if (duty?.type === 'leave') el.classList.add('is-leave');
+    el.innerHTML = `<div class="dname">${['Su','Mo','Tu','We','Th','Fr','Sa'][dow]}</div>
+      <div class="dnum">${d}</div>
+      ${duty?.otHrs > 0 ? '<div class="ot-dot"></div>' : '<div style="height:6px"></div>'}`;
+    strip.appendChild(el);
+  }
+}
+
+function renderDuties() {
+  const body = document.getElementById('dutiesBody');
+  if (!duties.length) {
+    body.innerHTML = '<tr><td colspan="9"><div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Koi duty nahi. Upar se add karo.</div></div></td></tr>';
+    return;
+  }
+  body.innerHTML = [...duties].reverse().map(d => {
+    const dayName = new Date(d.date + 'T00:00:00').toLocaleDateString('hi-IN', { weekday: 'short' });
+    return `<tr>
+      <td class="mono">${d.date}</td>
+      <td>${dayName}</td>
+      <td><span class="badge ${typeBadge(d.type)}">${typeText(d.type)}</span></td>
+      <td class="mono">${d.type === 'duty' ? d.start : '—'}</td>
+      <td class="mono">${d.type === 'duty' ? d.end : '—'}</td>
+      <td class="mono">${d.type === 'duty' ? d.workHrs.toFixed(1) : '—'}</td>
+      <td class="mono" style="color:var(--orange)">${d.otHrs > 0 ? d.otHrs.toFixed(1) : '—'}</td>
+      <td><span class="badge ${d.confirmed ? 'badge-duty' : 'badge-pending'}">${d.confirmed ? 'Confirmed' : 'Pending'}</span></td>
+      <td><button class="btn btn-sm btn-danger" onclick="deleteDuty(${d.id})">Delete</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function calcSalary(md) {
+  const dutyDays = md.filter(d => d.type === 'duty').length;
+  const otHrs = md.reduce((a, d) => a + (d.otHrs || 0), 0);
+  const perDay = settings.monthlySal / settings.workDays;
+  const base = dutyDays * perDay;
+  const ot = otHrs * settings.otRate;
+  const net = base + ot;
+  return { dutyDays, otHrs, perDay, base, ot, net };
+}
+
+function renderSalary() {
+  const month = settings.month;
+  const md = duties.filter(d => !month || d.date.startsWith(month));
+  const { dutyDays, otHrs, perDay, base, ot, net } = calcSalary(md);
+
+  document.getElementById('sal-net').textContent = '₹' + Math.round(net).toLocaleString('en-IN');
+  document.getElementById('sal-period').textContent = month
+    ? new Date(month + '-01').toLocaleDateString('hi-IN', { month: 'long', year: 'numeric' })
+    : 'Sab';
+
+  document.getElementById('sal-breakdown').innerHTML = `
+    <div>💰 Monthly Salary: <strong>₹${settings.monthlySal.toLocaleString('en-IN')}</strong></div>
+    <div>📅 Kaam ke din: <strong>${settings.workDays} din/mahina</strong></div>
+    <div>🗓 Aapne kaam kiya: <strong>${dutyDays} din</strong></div>
+    <div>💵 Per Din Rate: <strong>₹${perDay.toFixed(0)}</strong></div>
+    <div>⏱ Base Salary: <strong>₹${Math.round(base).toLocaleString('en-IN')}</strong></div>
+    <div>🔥 OT (${otHrs.toFixed(1)} hrs × ₹${settings.otRate}): <strong style="color:var(--orange)">₹${Math.round(ot).toLocaleString('en-IN')}</strong></div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:6px 0;">
+    <div style="font-size:16px;">🏆 Net Salary: <strong style="color:var(--green)">₹${Math.round(net).toLocaleString('en-IN')}</strong></div>
+  `;
+
+  const sb = document.getElementById('salaryBody');
+  if (!md.length) { sb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">Koi data nahi</td></tr>'; return; }
+  sb.innerHTML = [...md].reverse().map(d => {
+    const baseAmt = d.type === 'duty' ? perDay : 0;
+    const otAmt = (d.otHrs || 0) * settings.otRate;
+    const total = baseAmt + otAmt;
+    return `<tr>
+      <td class="mono">${d.date}</td>
+      <td><span class="badge ${typeBadge(d.type)}">${typeText(d.type)}</span></td>
+      <td class="mono">${d.type === 'duty' ? d.workHrs.toFixed(1) : '—'}</td>
+      <td class="mono" style="color:var(--orange)">${d.otHrs > 0 ? d.otHrs.toFixed(1) : '—'}</td>
+      <td class="mono">${baseAmt > 0 ? '₹' + Math.round(baseAmt) : '—'}</td>
+      <td class="mono" style="color:var(--orange)">${otAmt > 0 ? '₹' + Math.round(otAmt) : '—'}</td>
+      <td class="mono"><strong>₹${Math.round(total).toLocaleString('en-IN')}</strong></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Modal helpers ──
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-backdrop').forEach(b => {
+  b.addEventListener('click', e => { if (e.target === b) b.classList.remove('open'); });
+});
+
+// ── Toast ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── Init ──
+load();
+initSettings();
+const now = new Date();
+if (!settings.month) settings.month = now.toISOString().slice(0, 7);
+document.getElementById('set-month').value = settings.month;
+renderAll();
+</script>
+</body>
+</html>
